@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>92PKR Style Fun Game</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to bottom right, #064e3b, #1e3a8a);
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .number-btn {
+      width: 40px;
+      height: 40px;
+      margin: 4px;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-size: 18px;
+    }
+    .number-btn.active { background: yellow; color: black; }
+    .color-btn, .size-btn {
+      padding: 10px 20px;
+      margin: 5px;
+      color: white;
+    }
+    .green { background: green; }
+    .red { background: crimson; }
+    .violet { background: purple; }
+    .big { background: #2563eb; }
+    .small { background: #dc2626; }
+    .balance, .timer { font-size: 1.2em; margin: 10px 0; }
+    .deposit-btn, .withdraw-btn {
+      background: #22c55e;
+      color: white;
+      padding: 10px 20px;
+      margin: 5px;
+    }
+    .withdraw-btn { background: #ef4444; }
+    .history {
+      background: rgba(255,255,255,0.2);
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 15px;
+      max-height: 200px;
+      overflow-y: auto;
+      text-align: left;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>92PKR Style Fun Game 🎲</h1>
+    <div class="balance">Balance: <span id="balance">1000</span> PKR</div>
+    <div class="timer">⏳ Time Left: <span id="timer">30</span>s</div><div>
+  <div id="numbers"></div>
+  <div>
+    <button class="color-btn green" onclick="selectColor('green')">Green</button>
+    <button class="color-btn red" onclick="selectColor('red')">Red</button>
+    <button class="color-btn violet" onclick="selectColor('violet')">Violet</button>
+  </div>
+  <div>
+    <button class="size-btn big" onclick="selectSize('Big')">Big</button>
+    <button class="size-btn small" onclick="selectSize('Small')">Small</button>
+  </div>
+</div>
+
+<div>
+  <button class="deposit-btn" onclick="deposit(300)">Deposit 300</button>
+  <button class="deposit-btn" onclick="deposit(500)">Deposit 500</button>
+  <button class="deposit-btn" onclick="deposit(1000)">Deposit 1000</button>
+  <button class="deposit-btn" onclick="deposit(1500)">Deposit 1500</button>
+  <button class="deposit-btn" onclick="deposit(2000)">Deposit 2000</button>
+  <button class="withdraw-btn" onclick="withdraw()">Withdraw 1000</button>
+</div>
+
+<div class="history" id="history"></div>
+
+  </div>  <script>
+    let balance = 1000;
+    let selectedNumber = null;
+    let selectedColor = null;
+    let selectedSize = null;
+    let timer = 30;
+    let roundInterval;
+
+    const balanceEl = document.getElementById('balance');
+    const timerEl = document.getElementById('timer');
+    const numbersEl = document.getElementById('numbers');
+    const historyEl = document.getElementById('history');
+
+    // Create number buttons
+    for (let i = 0; i < 10; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'number-btn';
+      btn.innerText = i;
+      btn.onclick = () => selectNumber(i, btn);
+      numbersEl.appendChild(btn);
+    }
+
+    function colorForNumber(n) {
+      if (n === 0 || n === 5) return 'violet';
+      if (n % 2 === 0) return 'green';
+      return 'red';
+    }
+
+    function startTimer() {
+      clearInterval(roundInterval);
+      timer = 30;
+      timerEl.textContent = timer;
+      roundInterval = setInterval(() => {
+        timer--;
+        timerEl.textContent = timer;
+        if (timer <= 0) {
+          clearInterval(roundInterval);
+          resolveRound();
+          setTimeout(startTimer, 1500);
+        }
+      }, 1000);
+    }
+
+    function selectNumber(n, btn) {
+      document.querySelectorAll('.number-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedNumber = n;
+      selectedColor = null;
+      selectedSize = null;
+    }
+
+    function selectColor(c) {
+      selectedColor = c;
+      selectedNumber = null;
+      selectedSize = null;
+    }
+
+    function selectSize(s) {
+      selectedSize = s;
+      selectedNumber = null;
+      selectedColor = null;
+    }
+
+    function deposit(amount) {
+      balance += amount;
+      balanceEl.textContent = balance;
+      addHistory(`Deposited (fake): ${amount} PKR`);
+    }
+
+    function withdraw() {
+      if (balance < 1000) {
+        addHistory('Minimum withdrawal is 1000 PKR');
+        return;
+      }
+      balance -= 1000;
+      balanceEl.textContent = balance;
+      addHistory('Withdrew (fake): 1000 PKR');
+    }
+
+    function resolveRound() {
+      const resultNum = Math.floor(Math.random() * 10);
+      const resultColor = colorForNumber(resultNum);
+      const resultSize = resultNum >= 5 ? 'Big' : 'Small';
+      let win = false;
+      let prize = 0;
+
+      if (selectedNumber === resultNum) {
+        win = true;
+        prize = 100;
+      } else if (selectedColor === resultColor) {
+        win = true;
+        prize = 50;
+      } else if (selectedSize === resultSize) {
+        win = true;
+        prize = 30;
+      }
+
+      if (win) {
+        balance += prize;
+        addHistory(`Win! Number: ${resultNum}, Color: ${resultColor}, Size: ${resultSize}, +${prize}`);
+      } else {
+        balance -= 20;
+        addHistory(`Lost! Number: ${resultNum}, Color: ${resultColor}, Size: ${resultSize}, -20`);
+      }
+      balanceEl.textContent = balance;
+      selectedNumber = selectedColor = selectedSize = null;
+      document.querySelectorAll('.number-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function addHistory(msg) {
+      const div = document.createElement('div');
+      div.textContent = `${new Date().toLocaleTimeString()} — ${msg}`;
+      historyEl.prepend(div);
+    }
+
+    startTimer();
+  </script></body>
+      </html>
